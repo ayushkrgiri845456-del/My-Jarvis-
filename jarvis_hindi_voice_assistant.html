@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS Hindi Voice Assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#193c59,#08111f 65%);color:#eef7ff;font-family:system-ui,Segoe UI,sans-serif;display:grid;place-items:center;padding:18px}
+main{width:min(720px,100%);background:#101d2d;border:1px solid #29445f;border-radius:25px;padding:24px;box-shadow:0 20px 70px #0008}
+header{text-align:center}.orb{width:110px;height:110px;border-radius:50%;margin:5px auto 16px;display:grid;place-items:center;font-size:42px;background:radial-gradient(circle,#65e5db,#167a9c 55%,#10253b 72%);box-shadow:0 0 35px #36c9d788;animation:pulse 2.5s infinite}
+@keyframes pulse{50%{box-shadow:0 0 55px #36c9d7}}h1{margin:0;font-size:30px;letter-spacing:3px}header p{color:#a9bfd2;margin:7px 0 18px}.pill{display:inline-block;border:1px solid #346075;border-radius:30px;padding:6px 11px;color:#9dece5;font-size:12px}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}.btn{border:0;border-radius:13px;padding:13px 18px;font-weight:750;font-size:15px;cursor:pointer;background:#21415b;color:#effaff}.primary{background:#16a69b;color:#041c20}.btn:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;color:#abc0d2;font-size:13px;margin:12px 0 6px}input{width:100%;padding:14px;border-radius:12px;border:1px solid #36506a;background:#091523;color:white;font-size:16px}.reply{background:#0a1726;border:1px solid #263f59;border-radius:15px;padding:16px;min-height:105px;line-height:1.55}.muted{color:#9eb3c7;font-size:13px}.log{margin-top:14px;max-height:190px;overflow:auto;font-size:14px}.line{padding:8px 0;border-bottom:1px solid #21344a}.line b{color:#74e0d3}.note{margin-top:16px;padding:12px;border-radius:12px;background:#2d2819;border:1px solid #65532d;color:#f3dda5;font-size:13px;line-height:1.5}.examples{color:#b6c9da;font-size:13px;line-height:1.8}
+</style></head>
+<body><main>
+<header><div class="orb">✦</div><h1>J.A.R.V.I.S.</h1><p>Hindi Voice Assistant · Personal Demo</p><span class="pill" id="status">READY · तैयार</span></header>
+<div class="controls"><button class="btn primary" id="listen">🎙️ बोलना शुरू करें</button><button class="btn" id="stop">■ रोकें</button></div>
+<label for="typed">या अपना सवाल यहाँ लिखें</label><div style="display:flex;gap:8px"><input id="typed" placeholder="जैसे: आज समय क्या हुआ है?"><button class="btn primary" id="send">भेजें</button></div>
+<label>JARVIS का जवाब</label><div class="reply" id="reply">नमस्ते! मैं JARVIS हूँ। माइक्रोफोन बटन दबाकर मुझसे हिंदी में बात करें।</div>
+<div class="log" id="log"></div>
+<div class="examples"><b>ये बोलकर देखें:</b><br>• Jarvis, नमस्ते • अभी समय क्या है? • आज तारीख क्या है?<br>• एक मजेदार चुटकुला सुनाओ • 25 गुणा 4 कितना है?<br>• मेरी मदद करो • अपना परिचय दो</div>
+<div class="note"><b>ध्यान दें:</b> यह मुफ्त ब्राउज़र-आधारित वॉइस डेमो है। माइक्रोफोन के लिए अनुमति दें और इंटरनेट चालू रखें। यह तय कमांड और सामान्य जवाब देता है—अभी ChatGPT जैसा खुला AI मॉडल नहीं है। आवाज पहचान Chrome/डिवाइस के समर्थन पर निर्भर करती है।</div>
+<p class="muted" style="text-align:center;margin-bottom:0">Made for learning · कोई भुगतान या API key नहीं</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let recognition=null;
+function speak(text){$('reply').textContent=text;if('speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=.96;speechSynthesis.speak(u)}}
+function add(who,text){let d=document.createElement('div');d.className='line';let b=document.createElement('b');b.textContent=who+': ';d.append(b,document.createTextNode(text));$('log').prepend(d)}
+function answer(raw){let q=raw.toLowerCase().replace(/[?।!]/g,'').trim();add('आप',raw);let a='';
+if(/नमस्ते|हेलो|hello|hi\b/.test(q))a='नमस्ते! आपसे मिलकर अच्छा लगा। बताइए, आज क्या करना है?';
+else if(/समय|टाइम|time/.test(q))a='अभी समय है '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})+'।';
+else if(/तारीख|दिनांक|date|आज कौन/.test(q))a='आज '+new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' है।';
+else if(/परिचय|कौन हो|तुम कौन/.test(q))a='मैं JARVIS हूँ, आपका छोटा हिंदी वॉइस असिस्टेंट डेमो। मैं समय, तारीख, कुछ गणित और सामान्य कमांड में मदद कर सकता हूँ।';
+else if(/चुटकुला|जोक|मजाक/.test(q))a='एक छोटा चुटकुला: किताब उदास क्यों थी? क्योंकि उसके बहुत सारे पन्ने पलट गए थे!';
+else if(/मदद|help/.test(q))a='आप मुझसे समय, तारीख, अपना परिचय, चुटकुला या आसान गणित पूछ सकते हैं।';
+else if(/(\d+)\s*(गुणा|मल्टिप्लाई|multiply|x|×)\s*(\d+)/.test(q)){let m=q.match(/(\d+)\s*(?:गुणा|मल्टिप्लाई|multiply|x|×)\s*(\d+)/);a=m[1]+' गुणा '+m[3]+' = '+(Number(m[1])*Number(m[3]))+'।';}
+else if(/(\d+)\s*(जोड़|प्लस|\+)\s*(\d+)/.test(q)){let m=q.match(/(\d+)\s*(?:जोड़|प्लस|\+)\s*(\d+)/);a=m[1]+' जोड़ '+m[3]+' = '+(Number(m[1])+Number(m[3]))+'।';}
+else if(/धन्यवाद|शुक्रिया/.test(q))a='आपका स्वागत है! और क्या मदद करूँ?';
+else a='यह सवाल अभी मेरी डेमो कमांड सूची में नहीं है। आप समय, तारीख, चुटकुला, परिचय या आसान गणित पूछकर देखें।';
+add('JARVIS',a);speak(a)}
+function start(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){speak('आपके ब्राउज़र में वॉइस पहचान उपलब्ध नहीं है। कृपया Android या Windows पर Chrome का नया संस्करण आजमाएँ, या सवाल टाइप करें।');return}
+recognition=new SR();recognition.lang='hi-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
+recognition.onstart=()=>{$('status').textContent='LISTENING · सुन रहा हूँ';$('listen').disabled=true};
+recognition.onend=()=>{$('status').textContent='READY · तैयार';$('listen').disabled=false};
+recognition.onerror=e=>{speak('माइक्रोफोन में समस्या आई: '+e.error+'. कृपया माइक्रोफोन अनुमति जाँचें।')};
+recognition.onresult=e=>answer(e.results[0][0].transcript);
+try{recognition.start()}catch(e){speak('माइक्रोफोन पहले से चालू है। एक पल रुककर फिर कोशिश करें।')}}
+$('listen').onclick=start;$('stop').onclick=()=>{if(recognition)recognition.stop();if('speechSynthesis'in window)speechSynthesis.cancel();$('status').textContent='STOPPED · रुका हुआ'};
+$('send').onclick=()=>{let v=$('typed').value.trim();if(v){answer(v);$('typed').value=''}};$('typed').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
+</script></body></html>
